@@ -400,14 +400,22 @@ async function startServer(): Promise<void> {
         })
       );
 
-      res.json({
+      res.status(200).json({
         source: 'AWS DynamoDB',
         demoOnly: true,
+        connected: true,
         shelter: result.Item ?? null,
       });
     } catch (error) {
       console.error('AWS DynamoDB read failed:', error);
-      res.status(500).json({ error: 'Unable to read AWS demo shelter.' });
+
+      res.status(200).json({
+        source: 'AWS DynamoDB',
+        demoOnly: true,
+        connected: false,
+        message: 'AWS service is currently unavailable. Showing demo status only.',
+        shelter: null,
+      });
     }
   });
 
