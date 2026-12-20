@@ -540,7 +540,7 @@ async function startServer(): Promise<void> {
         sourceName: 'Open-Meteo Weather API',
         sourceUrl: 'https://open-meteo.com/',
       };
-      weatherCache = { expiresAt: now + 1000 * 60 * 10, payload };
+      weatherCache = { expiresAt: now + 1000 * 60 * 60, payload };
       res.json(payload);
     } catch (err) {
       console.error('Weather API failed:', err);
