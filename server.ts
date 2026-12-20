@@ -543,6 +543,7 @@ async function startServer(): Promise<void> {
       weatherCache = { expiresAt: now + 1000 * 60 * 10, payload };
       res.json(payload);
     } catch (err) {
+      console.error('Weather API failed:', err);
       if (weatherCache) {
         res.json({ ...weatherCache.payload, cached: true });
         return;
