@@ -1,0 +1,143 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  WarmStop — Intelligent Community Warming Network
+  Deploy-ready AWS SAM blueprint mapping directly to the live WarmStop app:
+  API Gateway + Python Lambda + DynamoDB (Type A / Type B separated) + S3 + Cognito + EventBridge.
+  NOTE: Not automatically deployed. Review costs/limits before running `sam deploy --guided`.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        SHELTERS_TABLE: !Ref SheltersTable
+        RESERVATIONS_TABLE: !Ref ReservationsTable
+        ESSENTIALS_TABLE: !Ref EssentialsTable
+        DOCS_BUCKET: !Ref VerificationDocsBucket
+
+Resources:
+  WarmStopApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Cors:
+        AllowMethods: "'GET,POST,PATCH,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+
+  # Type A (static source-listed) and Type B (live status) stored cleanly under separate sort keys
+  SheltersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: warmstop-shelters
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: stateCity
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: StateCityIndex
+          KeySchema:
+            - AttributeName: stateCity
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  ReservationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: warmstop-reservations
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: confirmationCode
+          AttributeType: S
+      KeySchema:
+        - AttributeName: confirmationCode
+          KeyType: HASH
+
+  EssentialsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: warmstop-essentials
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  # Private S3 bucket for organisation verification documents (never public)
+  VerificationDocsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # Main Python Lambda handler for weather proxy, live updates & QR check-in verification
+  WarmStopFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: lambda_handler.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SheltersTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReservationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EssentialsTable
+      Events:
+        GetWeather:
+          Type: Api
+          Properties:
+            RestApiId: !Ref WarmStopApi
+            Path: /api/weather
+            Method: get
+        VerifyQr:
+          Type: Api
+          Properties:
+            RestApiId: !Ref WarmStopApi
+            Path: /api/reservations/{code}/qr
+            Method: get
+        UpdateLive:
+          Type: Api
+          Properties:
+            RestApiId: !Ref WarmStopApi
+            Path: /api/shelters/{id}/live
+            Method: patch
+        FreshnessSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 hour)
+            Description: Flag Type B live status entries older than 24 hours as needs_confirmation
+
+  WarmStopUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: warmstop-users
+      AutoVerifiedAttributes:
+        - email
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL to configure in VITE_API_BASE_URL
+    Value: !Sub "https://${WarmStopApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  SheltersTableName:
+    Value: !Ref SheltersTable
+  ReservationsTableName:
+    Value: !Ref ReservationsTable

@@ -1,0 +1,54 @@
+{
+  "Comment": "WarmStop demo reservation workflow",
+  "QueryLanguage": "JSONPath",
+  "StartAt": "ValidateReservation",
+  "States": {
+    "ValidateReservation": {
+      "Type": "Pass",
+      "Comment": "Validate sample reservation information",
+      "Result": {
+        "valid": true,
+        "reservationId": "WS-DEMO-001",
+        "shelterId": "HYD-DEMO-001",
+        "requestedBeds": 1
+      },
+      "ResultPath": "$.validation",
+      "Next": "CheckDemoAvailability"
+    },
+    "CheckDemoAvailability": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.validation.valid",
+          "BooleanEquals": true,
+          "Next": "ConfirmDemoReservation"
+        }
+      ],
+      "Default": "ReservationRejected"
+    },
+    "ConfirmDemoReservation": {
+      "Type": "Pass",
+      "Result": {
+        "status": "DEMO_CONFIRMED",
+        "message": "Sample reservation confirmed successfully"
+      },
+      "ResultPath": "$.confirmation",
+      "Next": "GenerateDemoPass"
+    },
+    "GenerateDemoPass": {
+      "Type": "Pass",
+      "Parameters": {
+        "passType": "DEMO_ONLY",
+        "reservationId.$": "$.validation.reservationId",
+        "status.$": "$.confirmation.status"
+      },
+      "ResultPath": "$.demoPass",
+      "End": true
+    },
+    "ReservationRejected": {
+      "Type": "Fail",
+      "Error": "ReservationValidationFailed",
+      "Cause": "Sample reservation validation failed"
+    }
+  }
+}

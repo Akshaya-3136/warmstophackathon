@@ -1,0 +1,6 @@
+{
+  "name": "WarmStop",
+  "description": "Intelligent Community Warming Network connecting people to verified winter shelters, winter essentials, and multilingual support across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

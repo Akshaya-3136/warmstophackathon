@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-snow: #F7FAFD;
+  --color-ice: #DCEEFF;
+  --color-frost-blue: #A9CBE8;
+  --color-glacier: #416F9D;
+  --color-midnight: #183451;
+  --color-slate-body: #34495E;
+  --color-mist-border: #DCE3EA;
+  --color-lavender-frost: #DCDCF5;
+  --color-frozen-cyan: #B8E5F5;
+  --color-warm-gold: #F5E5D0;
+
+  --font-display: "Cormorant Garamond", "Noto Sans Devanagari", "Noto Sans Telugu", Georgia, serif;
+  --font-sans: "DM Sans", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F7FAFD;
+    color: #34495E;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    color: #183451;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #416F9D;
+  }
+}
+
+.frost-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid #DCE3EA;
+  box-shadow: 0 12px 36px -18px rgba(24, 52, 81, 0.14);
+}
+
+.frost-card {
+  background: #FFFFFF;
+  border: 1px solid #DCE3EA;
+  box-shadow: 0 10px 30px -20px rgba(24, 52, 81, 0.16);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.frost-card:hover {
+  border-color: #A9CBE8;
+  box-shadow: 0 16px 38px -18px rgba(65, 111, 157, 0.22);
+}
+
+.frost-ice-glow {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 46, 72, 0.84) 0%,
+    rgba(31, 69, 102, 0.78) 48%,
+    rgba(19, 44, 68, 0.86) 100%
+  );
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border: 1.5px solid rgba(184, 229, 245, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 32px rgba(184, 229, 245, 0.24),
+    0 0 0 1px rgba(184, 229, 245, 0.28),
+    0 0 34px -4px rgba(124, 200, 232, 0.65),
+    0 22px 48px -18px rgba(24, 52, 81, 0.45);
+}
+
+.frost-ice-banner {
+  background: linear-gradient(
+    145deg,
+    rgba(18, 42, 66, 0.90) 0%,
+    rgba(30, 66, 100, 0.84) 52%,
+    rgba(18, 42, 66, 0.92) 100%
+  );
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border: 1.5px solid rgba(184, 229, 245, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 238, 255, 0.52),
+    inset 0 0 42px rgba(184, 229, 245, 0.22),
+    0 0 0 1px rgba(184, 229, 245, 0.24),
+    0 0 44px -6px rgba(124, 200, 232, 0.62),
+    0 26px 56px -20px rgba(24, 52, 81, 0.5);
+}
+
+.winter-gradient {
+  background: linear-gradient(180deg, #F7FAFD 0%, #DCEEFF 52%, #F7FAFD 100%);
+}
+
+.winter-cta {
+  background-color: #416F9D;
+  color: #FFFFFF;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.winter-cta:hover {
+  background-color: #183451;
+  box-shadow: 0 10px 24px -10px rgba(24, 52, 81, 0.45);
+}
+
+.winter-cta:active {
+  transform: translateY(1px);
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #DCEEFF;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1px solid #DCE3EA;
+  box-shadow: 0 12px 30px -12px rgba(24, 52, 81, 0.25);
+  color: #34495E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .snowfall-layer {
+    display: none;
+  }
+  .frost-card, .winter-cta {
+    transition: none;
+  }
+}

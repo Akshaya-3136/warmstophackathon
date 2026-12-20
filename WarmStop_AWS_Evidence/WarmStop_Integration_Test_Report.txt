@@ -1,0 +1,31 @@
+WARMSTOP - AWS INTEGRATION TEST REPORT
+Date: 20 December 2026
+
+1. DynamoDB table: WarmStopShelters
+   Status: ACTIVE
+
+2. DynamoDB SDK connection:
+   Result: SUCCESS
+
+3. Backend API:
+   Endpoint: GET /api/aws/demo-shelter
+   Result: SUCCESS
+
+4. API response:
+   Source: AWS DynamoDB
+   Shelter: WarmStop Demo Shelter
+   Shelter ID: HYD-DEMO-001
+   Location: Hyderabad, Telangana
+   Available beds: 10
+   Total beds: 20
+   Status: DEMO_ONLY
+
+5. Frontend production build:
+   Result: SUCCESS
+
+6. Step Functions workflow:
+   Successful execution evidence saved separately.
+
+NOTE:
+The DynamoDB shelter is demonstration data only.
+It is not a real shelter and cannot be booked.
