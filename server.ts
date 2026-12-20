@@ -577,7 +577,7 @@ async function startServer(): Promise<void> {
 
       res.json(payload);
     }
-
+  });
   // --- AUTH ---
   app.post('/api/auth/register', (req, res) => {
     const name = sanitizeText(req.body?.name, 100);
