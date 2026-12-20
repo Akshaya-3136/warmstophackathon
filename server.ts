@@ -542,20 +542,41 @@ async function startServer(): Promise<void> {
       };
       weatherCache = { expiresAt: now + 1000 * 60 * 60, payload };
       res.json(payload);
-    } catch (err) {
+        } catch (err) {
       console.error('Weather API failed:', err);
+
       if (weatherCache) {
         res.json({ ...weatherCache.payload, cached: true });
         return;
       }
-      res.status(502).json({
-        error:
-          err instanceof Error
-            ? `Live weather feed temporarily unavailable (${err.message}).`
-            : 'Live weather feed temporarily unavailable.',
-      });
+
+      const fetchedAt = new Date().toISOString();
+
+      const cities: CityWeatherRecord[] = WEATHER_CITIES.map((meta) => ({
+        city: meta.city,
+        state: meta.state,
+        latitude: meta.lat,
+        longitude: meta.lng,
+        currentTempC: null,
+        tonightMinTempC: null,
+        windKmh: null,
+        riskLevel: 'unavailable',
+        riskLabel: 'Forecast unavailable',
+        observedAt: fetchedAt,
+        sourceName: 'Weather data unavailable',
+        sourceUrl: 'https://open-meteo.com/',
+      }));
+
+      const payload: WeatherResponse = {
+        cities,
+        fetchedAt,
+        cached: false,
+        sourceName: 'Weather data unavailable',
+        sourceUrl: 'https://open-meteo.com/',
+      };
+
+      res.json(payload);
     }
-  });
 
   // --- AUTH ---
   app.post('/api/auth/register', (req, res) => {
