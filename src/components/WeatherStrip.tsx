@@ -110,7 +110,9 @@ export function WeatherStrip({ onSelectCity, selectedCity, compact = false }: We
                 {c.tonightMinTempC !== null ? `${Math.round(c.tonightMinTempC)}°C` : '—'}
               </p>
               <p className="text-[11px] text-[#34495E]">
-                Low · {c.riskLabel}
+                {c.riskLevel === 'unavailable'
+                  ? c.riskLabel
+                    : `Low · ${c.riskLabel}`}
               </p>
               {c.windKmh !== null && (
                 <p className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] tabular-nums text-[#416F9D]">
